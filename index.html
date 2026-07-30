@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>顯化日記</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14142b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="顯化日記">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Noto+Sans+TC:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14142b;
+    --bg-card:#1e1e3d;
+    --bg-card-2:#262650;
+    --text:#f3efea;
+    --text-muted:#9490b0;
+    --border:rgba(255,255,255,0.09);
+    --gold:#e3b23c;
+    --rose:#e3a0a8;
+    --teal:#6fae94;
+    --lavender:#b7a6e3;
+    --ash:#8b86a8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Noto Sans TC',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:720px;margin:0 auto;padding:32px 20px 60px;}
+  .hero{text-align:center;margin-bottom:20px;}
+  .eyebrow{
+    font-size:12px;letter-spacing:0.2em;color:var(--lavender);
+    text-transform:uppercase;margin:0 0 8px;
+  }
+  h1{
+    font-family:'Noto Serif TC',serif;
+    font-weight:700;font-size:30px;margin:0 0 10px;
+    letter-spacing:0.04em;
+  }
+  .tagline{color:var(--text-muted);font-size:14px;margin:0;line-height:1.7;}
+
+  .skymap-section{
+    background:radial-gradient(ellipse at 50% 0%, #23234a 0%, #14142b 75%);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:8px 8px 14px;
+    margin:26px 0 22px;
+  }
+  #skymap{width:100%;height:auto;display:block;}
+  .star{transform-origin:center;}
+  @media (prefers-reduced-motion: no-preference){
+    .star.twinkle{animation:twinkle 3.6s ease-in-out infinite;}
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0.55;}
+    50%{opacity:1;}
+  }
+  .skymap-stats{
+    display:flex;justify-content:center;gap:8px;
+    font-size:12.5px;color:var(--text-muted);margin-top:2px;
+  }
+
+  .tabs{display:flex;gap:8px;margin-bottom:20px;}
+  .tab-btn{
+    flex:1;padding:10px 0;border-radius:10px;border:1px solid var(--border);
+    background:transparent;color:var(--text-muted);font-size:14px;
+    font-family:inherit;cursor:pointer;transition:all .15s ease;
+  }
+  .tab-btn.active{background:var(--bg-card-2);color:var(--text);border-color:transparent;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .date-row{
+    font-size:13px;color:var(--text-muted);margin-bottom:18px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+
+  .field-block{margin-bottom:24px;}
+  .field-block > label{
+    display:block;font-size:13.5px;font-weight:600;
+    color:var(--text);margin-bottom:10px;
+  }
+
+  input[type="text"], textarea, input[type="range"]{
+    width:100%;font-family:inherit;
+  }
+  input[type="text"]{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;color:var(--text);
+    font-size:14px;margin-bottom:8px;
+  }
+  input[type="text"]::placeholder, textarea::placeholder{color:#6c6890;}
+  input[type="text"]:focus, textarea:focus{outline:2px solid var(--lavender);outline-offset:1px;}
+
+  input[type="range"]{
+    -webkit-appearance:none;height:4px;background:var(--bg-card-2);
+    border-radius:4px;margin:6px 0;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:var(--gold);cursor:pointer;border:2px solid var(--bg);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:18px;height:18px;border-radius:50%;background:var(--gold);
+    cursor:pointer;border:2px solid var(--bg);
+  }
+  .energy-labels{
+    display:flex;justify-content:space-between;font-size:11.5px;
+    color:var(--text-muted);
+  }
+
+  .category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:520px){.category-grid{grid-template-columns:1fr;}}
+  .cat-card{
+    background:var(--bg-card);border-radius:12px;padding:12px;
+    border-top:3px solid var(--cat-color, var(--gold));
+  }
+  .cat-card[data-cat="career"]{--cat-color:var(--gold);}
+  .cat-card[data-cat="love"]{--cat-color:var(--rose);}
+  .cat-card[data-cat="health"]{--cat-color:var(--teal);}
+  .cat-card[data-cat="growth"]{--cat-color:var(--lavender);}
+  .cat-label{
+    display:block;font-size:12.5px;font-weight:600;
+    color:var(--cat-color);margin-bottom:8px;
+  }
+  .cat-card textarea{
+    background:transparent;border:none;color:var(--text);
+    font-size:13px;line-height:1.6;resize:vertical;min-height:64px;
+    padding:0;
+  }
+  .cat-card textarea:focus{outline:none;}
+
+  #signs, #tomorrowFocus.ta{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;color:var(--text);font-size:14px;
+    resize:vertical;min-height:64px;
+  }
+
+  .release-block{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-left:3px solid var(--ash);
+    border-radius:10px;padding:12px 14px;
+  }
+  .release-block textarea{
+    width:100%;background:transparent;border:none;color:var(--text);
+    font-size:14px;line-height:1.7;resize:vertical;min-height:56px;padding:0;
+  }
+  .release-block textarea:focus{outline:none;}
+  .field-hint{font-size:12px;color:var(--text-muted);margin:0 0 10px;line-height:1.6;}
+
+  .diary-block{
+    background:linear-gradient(180deg, var(--bg-card) 0%, #1a1a38 100%);
+    border:1px dashed var(--border);border-radius:12px;padding:14px 16px;
+  }
+  .diary-block textarea{
+    width:100%;background:transparent;border:none;color:var(--text);
+    font-size:14px;line-height:1.9;resize:vertical;min-height:140px;padding:0;
+    font-family:'Noto Serif TC',serif;
+  }
+  .diary-block textarea:focus{outline:none;}
+
+  .save-btn{
+    width:100%;padding:14px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,var(--gold),#c98f2e);
+    color:#20180a;font-weight:600;font-size:15px;cursor:pointer;
+    font-family:inherit;transition:opacity .15s ease;
+  }
+  .save-btn:hover{opacity:0.9;}
+  .save-btn:active{opacity:0.75;}
+  .save-status{text-align:center;font-size:13px;color:var(--teal);min-height:18px;margin-top:10px;}
+
+  .history-list{display:flex;flex-direction:column;gap:10px;}
+  .history-card{
+    background:var(--bg-card);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;cursor:pointer;
+  }
+  .history-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .history-date{font-size:14px;font-weight:600;}
+  .history-chip{
+    font-size:11.5px;padding:3px 9px;border-radius:20px;
+    background:var(--bg-card-2);color:var(--text-muted);
+  }
+  .history-detail{
+    margin-top:12px;padding-top:12px;border-top:1px solid var(--border);
+    font-size:13px;line-height:1.8;color:var(--text-muted);display:none;
+  }
+  .history-detail.open{display:block;}
+  .history-detail b{color:var(--text);}
+  .empty-note{color:var(--text-muted);font-size:13.5px;text-align:center;padding:30px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hero">
+    <p class="eyebrow">TI 的顯化練習</p>
+    <h1>顯化日記</h1>
+    <p class="tagline">先感受,再顯化。寫下今天的心念,看著屬於你的星圖慢慢長出來。</p>
+  </header>
+
+  <section class="skymap-section">
+    <svg id="skymap" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="skymap-stats">
+      <span id="streakText">連續紀錄 0 天</span><span>·</span><span id="totalText">共 0 篇</span>
+    </div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="today">今日紀錄</button>
+    <button class="tab-btn" data-tab="history">回顧歷程</button>
+  </nav>
+
+  <section id="todayView" class="view active">
+    <div class="date-row"><span id="todayDate"></span><span id="loadedTag"></span></div>
+
+    <div class="field-block">
+      <label>今日能量</label>
+      <input type="range" id="energy" min="1" max="5" value="3">
+      <div class="energy-labels"><span>低潮</span><span>平穩</span><span>飽滿</span></div>
+    </div>
+
+    <div class="field-block">
+      <label>感恩時刻</label>
+      <input type="text" class="gratitude-input" data-idx="0" placeholder="今天值得感謝的第一件小事">
+      <input type="text" class="gratitude-input" data-idx="1" placeholder="第二件">
+      <input type="text" class="gratitude-input" data-idx="2" placeholder="第三件">
+    </div>
+
+    <div class="field-block">
+      <label>想釋放的信念</label>
+      <p class="field-hint">有沒有什麼舊有的想法、恐懼或「我不夠好/不可能」式的念頭，今天想要有意識地放下？</p>
+      <div class="release-block">
+        <textarea id="release" placeholder="例:我在放下「我必須很努力才值得擁有」這個想法。"></textarea>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <label>顯化宣言 · 用現在式寫下已經實現的畫面</label>
+      <div class="category-grid">
+        <div class="cat-card" data-cat="career">
+          <span class="cat-label">事業財富</span>
+          <textarea placeholder="例:我穩定地推進手上的專案,收入持續成長。"></textarea>
+        </div>
+        <div class="cat-card" data-cat="love">
+          <span class="cat-label">感情人際</span>
+          <textarea placeholder="例:我和身邊的人相處輕鬆自在、互相支持。"></textarea>
+        </div>
+        <div class="cat-card" data-cat="health">
+          <span class="cat-label">身心健康</span>
+          <textarea placeholder="例:我睡得安穩,身體有精神、心情平靜。"></textarea>
+        </div>
+        <div class="cat-card" data-cat="growth">
+          <span class="cat-label">成長創造</span>
+          <textarea placeholder="例:我持續在創作與學習中找到樂趣與自信。"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <label>顯化跡象 / 巧合</label>
+      <textarea id="signs" placeholder="今天有沒有出現什麼巧合、預兆,或是心念成真的小徵兆?"></textarea>
+    </div>
+
+    <div class="field-block">
+      <label>日記區</label>
+      <p class="field-hint">不用整理成句子也沒關係，想到什麼就寫什麼。</p>
+      <div class="diary-block">
+        <textarea id="diary" placeholder="自由書寫的空間……"></textarea>
+      </div>
+    </div>
+
+    <div class="field-block">
+      <label>明日聚焦意圖</label>
+      <input type="text" id="tomorrowFocus" placeholder="明天想帶著什麼樣的心念與焦點?">
+    </div>
+
+    <button id="saveBtn" class="save-btn">點亮今天的星</button>
+    <p id="saveStatus" class="save-status"></p>
+  </section>
+
+  <section id="historyView" class="view">
+    <div id="historyList" class="history-list"></div>
+    <p id="historyEmpty" class="empty-note" style="display:none;">還沒有任何紀錄,寫下第一篇之後會出現在這裡。</p>
+  </section>
+</div>
+
+<script>
+const CAT_META = {
+  career:{label:'事業財富', color:'var(--gold)', hex:'#e3b23c'},
+  love:{label:'感情人際', color:'var(--rose)', hex:'#e3a0a8'},
+  health:{label:'身心健康', color:'var(--teal)', hex:'#6fae94'},
+  growth:{label:'成長創造', color:'var(--lavender)', hex:'#b7a6e3'}
+};
+const WEEKDAYS = ['日','一','二','三','四','五','六'];
+
+function todayKey(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function formatDateLabel(dateStr){
+  const [y,m,d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  return `${y}/${m}/${d}（週${WEEKDAYS[dt.getDay()]}）`;
+}
+function hashStr(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){ h = (h*31 + str.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+// 資料存在這台裝置的瀏覽器本機儲存空間(localStorage)，
+// 不會自動同步到其他裝置——每台手機/平板需要各自安裝、各自累積紀錄。
+const STORAGE_PREFIX = 'manifest-diary:';
+async function getIndex(){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + 'entries-index');
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return []; }
+}
+async function saveIndex(index){
+  try{ localStorage.setItem(STORAGE_PREFIX + 'entries-index', JSON.stringify(index)); }
+  catch(e){ console.error('index save failed', e); }
+}
+async function getEntry(dateStr){
+  try{
+    const raw = localStorage.getItem(STORAGE_PREFIX + 'entry:' + dateStr);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+async function setEntry(dateStr, obj){
+  try{ localStorage.setItem(STORAGE_PREFIX + 'entry:' + dateStr, JSON.stringify(obj)); return true; }
+  catch(e){ console.error('entry save failed', e); return false; }
+}
+
+function dominantCategory(categories){
+  let best = null, bestLen = 0;
+  for(const key of Object.keys(CAT_META)){
+    const len = (categories[key]||'').trim().length;
+    if(len > bestLen){ bestLen = len; best = key; }
+  }
+  return best;
+}
+
+function computeStreak(index){
+  if(index.length === 0) return 0;
+  const dateSet = new Set(index.map(it => it.date));
+  let streak = 0;
+  let cursor = new Date();
+  const todayStr = todayKey();
+  if(!dateSet.has(todayStr)){
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  while(true){
+    const y = cursor.getFullYear();
+    const m = String(cursor.getMonth()+1).padStart(2,'0');
+    const d = String(cursor.getDate()).padStart(2,'0');
+    const key = `${y}-${m}-${d}`;
+    if(dateSet.has(key)){
+      streak++;
+      cursor.setDate(cursor.getDate()-1);
+    } else break;
+  }
+  return streak;
+}
+
+function renderSkymap(index){
+  const svg = document.getElementById('skymap');
+  svg.innerHTML = '';
+  const ns = 'http://www.w3.org/2000/svg';
+
+  // faint decorative background stars
+  for(let i=0;i<26;i++){
+    const c = document.createElementNS(ns,'circle');
+    const seed = hashStr('bg'+i);
+    c.setAttribute('cx', 10 + (seed % 780));
+    c.setAttribute('cy', 8 + ((seed>>3) % 200));
+    c.setAttribute('r', 0.6 + (seed % 3) * 0.3);
+    c.setAttribute('fill', '#ffffff');
+    c.setAttribute('opacity', '0.18');
+    svg.appendChild(c);
+  }
+
+  if(index.length === 0){
+    const t = document.createElementNS(ns,'text');
+    t.setAttribute('x','400'); t.setAttribute('y','115');
+    t.setAttribute('text-anchor','middle');
+    t.setAttribute('fill','#9490b0');
+    t.setAttribute('font-size','13');
+    t.textContent = '夜空還是空的，寫下第一篇顯化日記，點亮第一顆星';
+    svg.appendChild(t);
+    return;
+  }
+
+  index.forEach((item, i) => {
+    const seed = hashStr(item.date);
+    const x = 24 + (seed % 752);
+    const y = 24 + ((seed >> 4) % 172);
+    const energy = item.energy || 3;
+    const r = 2.4 + energy * 0.9;
+    const color = item.dominant ? CAT_META[item.dominant].hex : '#f3efea';
+
+    const glow = document.createElementNS(ns,'circle');
+    glow.setAttribute('cx',x); glow.setAttribute('cy',y);
+    glow.setAttribute('r', r*2.6);
+    glow.setAttribute('fill', color);
+    glow.setAttribute('opacity','0.14');
+    svg.appendChild(glow);
+
+    const star = document.createElementNS(ns,'circle');
+    star.setAttribute('cx',x); star.setAttribute('cy',y);
+    star.setAttribute('r', r);
+    star.setAttribute('fill', color);
+    star.setAttribute('class','star twinkle');
+    star.style.animationDelay = (seed % 30)/10 + 's';
+    const title = document.createElementNS(ns,'title');
+    title.textContent = `${item.date}${item.dominant ? ' · ' + CAT_META[item.dominant].label : ''}`;
+    star.appendChild(title);
+    svg.appendChild(star);
+  });
+}
+
+function renderStats(index){
+  document.getElementById('streakText').textContent = `連續紀錄 ${computeStreak(index)} 天`;
+  document.getElementById('totalText').textContent = `共 ${index.length} 篇`;
+}
+
+function renderHistory(index){
+  const list = document.getElementById('historyList');
+  const empty = document.getElementById('historyEmpty');
+  list.innerHTML = '';
+  if(index.length === 0){ empty.style.display='block'; return; }
+  empty.style.display='none';
+
+  const sorted = [...index].sort((a,b) => b.date.localeCompare(a.date));
+  sorted.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'history-card';
+    const chip = item.dominant ? CAT_META[item.dominant].label : '未分類';
+    card.innerHTML = `
+      <div class="history-top">
+        <span class="history-date">${formatDateLabel(item.date)}</span>
+        <span class="history-chip">能量 ${item.energy || 3} · ${chip}</span>
+      </div>
+      <div class="history-detail"></div>
+    `;
+    card.addEventListener('click', async () => {
+      const detail = card.querySelector('.history-detail');
+      const isOpen = detail.classList.contains('open');
+      if(isOpen){ detail.classList.remove('open'); return; }
+      if(!detail.dataset.loaded){
+        const full = await getEntry(item.date);
+        if(full){
+          const gratitude = (full.gratitude||[]).filter(Boolean).map(g=>`・${g}`).join('<br>') || '（未填寫）';
+          const catLines = Object.keys(CAT_META).map(k => {
+            const val = (full.categories && full.categories[k]) || '';
+            return val ? `<b>${CAT_META[k].label}：</b>${val}<br>` : '';
+          }).join('');
+          detail.innerHTML = `
+            <b>感恩時刻</b><br>${gratitude}<br><br>
+            ${full.release ? `<b>想釋放的信念</b><br>${full.release}<br><br>` : ''}
+            ${catLines}
+            ${full.signs ? `<br><b>顯化跡象</b><br>${full.signs}<br>` : ''}
+            ${full.diary ? `<br><b>日記區</b><br>${full.diary}<br>` : ''}
+            ${full.tomorrowFocus ? `<br><b>當時的聚焦意圖</b><br>${full.tomorrowFocus}` : ''}
+          `;
+        } else {
+          detail.textContent = '找不到這篇的詳細內容。';
+        }
+        detail.dataset.loaded = '1';
+      }
+      detail.classList.add('open');
+    });
+    list.appendChild(card);
+  });
+}
+
+async function loadTodayEntry(){
+  const key = todayKey();
+  document.getElementById('todayDate').textContent = formatDateLabel(key);
+  const entry = await getEntry(key);
+  if(!entry) return;
+  document.getElementById('loadedTag').textContent = '今天已經寫過，可以再補充';
+  document.getElementById('energy').value = entry.energy || 3;
+  const gratInputs = document.querySelectorAll('.gratitude-input');
+  (entry.gratitude||[]).forEach((g,i) => { if(gratInputs[i]) gratInputs[i].value = g; });
+  document.querySelectorAll('.cat-card').forEach(card => {
+    const cat = card.dataset.cat;
+    const ta = card.querySelector('textarea');
+    if(entry.categories && entry.categories[cat]) ta.value = entry.categories[cat];
+  });
+  document.getElementById('release').value = entry.release || '';
+  document.getElementById('signs').value = entry.signs || '';
+  document.getElementById('diary').value = entry.diary || '';
+  document.getElementById('tomorrowFocus').value = entry.tomorrowFocus || '';
+}
+
+async function saveToday(){
+  const btn = document.getElementById('saveBtn');
+  const status = document.getElementById('saveStatus');
+  btn.disabled = true;
+  status.textContent = '儲存中…';
+
+  const key = todayKey();
+  const energy = Number(document.getElementById('energy').value);
+  const gratitude = Array.from(document.querySelectorAll('.gratitude-input')).map(el => el.value.trim());
+  const categories = {};
+  document.querySelectorAll('.cat-card').forEach(card => {
+    categories[card.dataset.cat] = card.querySelector('textarea').value.trim();
+  });
+  const release = document.getElementById('release').value.trim();
+  const signs = document.getElementById('signs').value.trim();
+  const diary = document.getElementById('diary').value.trim();
+  const tomorrowFocus = document.getElementById('tomorrowFocus').value.trim();
+  const dominant = dominantCategory(categories);
+
+  const entry = { date:key, energy, gratitude, release, categories, signs, diary, tomorrowFocus, savedAt: new Date().toISOString() };
+
+  const ok = await setEntry(key, entry);
+  if(!ok){
+    status.textContent = '儲存失敗，請稍後再試一次';
+    btn.disabled = false;
+    return;
+  }
+
+  let index = await getIndex();
+  index = index.filter(it => it.date !== key);
+  index.push({ date:key, energy, dominant });
+  index.sort((a,b) => a.date.localeCompare(b.date));
+  await saveIndex(index);
+
+  renderSkymap(index);
+  renderStats(index);
+  renderHistory(index);
+
+  status.textContent = '已點亮今天的星 ✦';
+  document.getElementById('loadedTag').textContent = '今天已經寫過，可以再補充';
+  btn.disabled = false;
+  setTimeout(() => { status.textContent = ''; }, 3000);
+}
+
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab + 'View').classList.add('active');
+    });
+  });
+}
+
+async function init(){
+  initTabs();
+  document.getElementById('saveBtn').addEventListener('click', saveToday);
+  const index = await getIndex();
+  renderSkymap(index);
+  renderStats(index);
+  renderHistory(index);
+  await loadTodayEntry();
+}
+
+init();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(e => console.error('SW 註冊失敗', e));
+  });
+}
+</script>
+</body>
+</html>
